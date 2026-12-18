@@ -1,0 +1,14 @@
+﻿import unittest
+from engine import simulate, validate, compare
+
+
+class CICDRegression(unittest.TestCase):
+    def test_sequential_pipeline_9(self):
+        r = simulate({'stages': [{'name': 'Stage0', 'duration': 2, 'failure': 0, 'depends': []}, {'name': 'Stage1', 'duration': 2, 'failure': 0, 'depends': ['Stage0']}, {'name': 'Stage2', 'duration': 2, 'failure': 0, 'depends': ['Stage1']}, {'name': 'Stage3', 'duration': 2, 'failure': 0, 'depends': ['Stage2']}, {'name': 'Stage4', 'duration': 2, 'failure': 0, 'depends': ['Stage3']}, {'name': 'Stage5', 'duration': 2, 'failure': 0, 'depends': ['Stage4']}, {'name': 'Stage6', 'duration': 2, 'failure': 0, 'depends': ['Stage5']}, {'name': 'Stage7', 'duration': 2, 'failure': 0, 'depends': ['Stage6']}, {'name': 'Stage8', 'duration': 2, 'failure': 0, 'depends': ['Stage7']}], 'workers': 4, 'approval': False})
+        self.assertTrue(r['pipeline_passed'])
+        self.assertEqual(r['pipeline_ticks'], 18)
+        self.assertEqual(r['worker_utilization'], 25.0)
+        self.assertEqual(r['retry_count'], 0)
+        self.assertTrue(all(s == 'passed' for s in r['states'].values()))
+        self.assertEqual(r['deployment']['status'], 'awaiting approval')
+
