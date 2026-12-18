@@ -1,0 +1,14 @@
+﻿import unittest
+from engine import simulate, validate, compare
+
+
+class CICDRegression(unittest.TestCase):
+    def test_failure_propagation_6(self):
+        r = simulate({'stages': [{'name': 'Stage0', 'duration': 2, 'failure': 100, 'depends': []}, {'name': 'Stage1', 'duration': 2, 'failure': 0, 'depends': ['Stage0']}, {'name': 'Stage2', 'duration': 2, 'failure': 0, 'depends': ['Stage1']}, {'name': 'Stage3', 'duration': 2, 'failure': 0, 'depends': ['Stage2']}, {'name': 'Stage4', 'duration': 2, 'failure': 0, 'depends': ['Stage3']}, {'name': 'Stage5', 'duration': 2, 'failure': 0, 'depends': ['Stage4']}], 'workers': 4, 'retries': 0})
+        self.assertFalse(r['pipeline_passed'])
+        self.assertEqual(r['states']['Stage0'], 'failed')
+        self.assertEqual(list(r['states'].values()).count('skipped'), 5)
+        self.assertEqual(sum(r['attempts'].values()), 1)
+        self.assertEqual(r['pipeline_ticks'], 2)
+        self.assertEqual(r['deployment']['status'], 'not started')
+
